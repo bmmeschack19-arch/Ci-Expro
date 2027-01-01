@@ -23,16 +23,21 @@ button{background:#18254f;color:#fff;cursor:pointer;margin:4px 4px 0 0}
 <form id="auth" hidden>
   <label>E-mail<input name="email" type="email" required></label>
   <label>Mot de passe (8 caractères au moins)<input name="password" type="password" minlength="8" required></label>
-  <button value="login">Se connecter</button><button value="signup">Créer un compte</button>
+  <button value="login">Se connecter</button>
 </form>
 <div id="app" hidden>
   <button id="out">Se déconnecter</button>
+  <form id="mdp"><h2>Changer mon mot de passe</h2>
+    <label>Nouveau mot de passe (8 caractères au moins)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Répétez-le<input name="bis" type="password" minlength="8" autocomplete="new-password" required></label>
+    <button>Changer</button></form>
   <form id="fiche">
     <h2 id="titreFiche">Ma fiche</h2>
     <label>Nom complet<input name="nom" required></label>
     <label>Statut<select name="statut"><option>Étudiant</option><option>Professionnel</option></select></label>
     <label>Spécialités (séparées par des virgules)<input name="specialites" required></label>
     <label>Fonction<input name="fonction"></label>
+    <label>Photo (5 Mo au plus)<input name="portrait" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <label>Travaux académiques<textarea name="travaux_academiques"></textarea></label>
     <label>Travaux professionnels<textarea name="travaux_professionnels"></textarea></label>
     <label><input type="checkbox" name="publie"> J’accepte la publication de cette fiche</label><br>
@@ -109,13 +114,18 @@ $('fiche').onsubmit = async e => {
   e.preventDefault();
   const f = e.target, d = Object.fromEntries(champs.map(c => [c, f.elements[c].value]));
   d.publie = f.elements.publie.checked;
+  const portrait = f.elements.portrait.files[0];
+  if (portrait) {
+    try { d.photo_url = await envoyer(portrait, `membres/${moi.id}/`); }
+    catch (err) { return alert('Photo refusée : ' + err.message); }
+  }
   if (admin) d.valide = f.elements.valide.checked; else if (!courant) d.user_id = moi.id;
   verif(await (courant ? db.from('membres').update(d).eq('id', courant.id) : db.from('membres').insert(d)));
-  await charger(); dire('Fiche enregistrée.');
+  await charger(); dire('Fiche enregistrée.'); alert('Fiche enregistrée.');
 };
-async function envoyer(fichier) {
+async function envoyer(fichier, dossier = '') {
   if (!fichier || !fichier.size) return null;
-  const chemin = crypto.randomUUID() + '.' + fichier.name.split('.').pop().toLowerCase();
+  const chemin = dossier + crypto.randomUUID() + '.' + fichier.name.split('.').pop().toLowerCase();
   verif(await db.storage.from('medias').upload(chemin, fichier));
   return db.storage.from('medias').getPublicUrl(chemin).data.publicUrl;
 }
@@ -131,6 +141,15 @@ $('act').onsubmit = async e => {
     f.reset(); await charger(); dire('Activité publiée.'); alert('Activité publiée.');
   } catch (err) { alert('Échec : ' + err.message); }
   b.disabled = false;
+};
+$('fiche').onreset = () => { if (admin) { courant = null; $('titreFiche').textContent = 'Ajouter un membre'; } };
+$('mdp').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, password = f.elements.password.value;
+  if (password !== f.elements.bis.value) return alert('Les deux mots de passe sont différents.');
+  const { error } = await db.auth.updateUser({ password });
+  if (error) return alert('Échec : ' + error.message);
+  f.reset(); alert('Mot de passe changé.');
 };
 $('out').onclick = async () => { await db.auth.signOut(); location.reload(); };
 (async () => {

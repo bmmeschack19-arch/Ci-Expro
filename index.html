@@ -38,6 +38,7 @@ article:hover{transform:translateY(-4px);box-shadow:0 8px 18px #0002}
 article img{width:100%;height:150px;object-fit:cover;border-radius:6px}
 .puce{background:var(--ciel);color:var(--marine)}
 aside a{display:block;padding:8px 0;border-bottom:1px solid var(--bd)}
+article img.portrait{width:120px;height:120px;border-radius:50%;display:block;margin:0 auto 8px}
 #rep{white-space:pre-wrap}
 [hidden]{display:none!important}
 footer{background:var(--marine);color:#fff;padding:20px 0}
@@ -91,6 +92,7 @@ function afficher() {
   const liste = membres.filter(m => Object.values(m).join(' ').toLowerCase().includes(q));
   $('membres').replaceChildren(...liste.map(m => {
     const a = el('article');
+    if (sur(m.photo_url)) { const img = el('img'); img.src = m.photo_url; img.alt = m.nom; img.className = 'portrait'; a.append(img); }
     a.append(el('h3', m.nom), el('div', [`${m.statut}, ${m.fonction}`, `Spécialités : ${m.specialites}`,
       m.travaux_academiques && `Travaux académiques : ${m.travaux_academiques}`,
       m.travaux_professionnels && `Travaux professionnels : ${m.travaux_professionnels}`].filter(Boolean).join('\n')));
