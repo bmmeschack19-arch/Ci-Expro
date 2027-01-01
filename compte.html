@@ -46,8 +46,8 @@ button{background:#18254f;color:#fff;cursor:pointer;margin:4px 4px 0 0}
       <input name="titre" placeholder="Titre" required>
       <input name="date_activite" type="date" required>
       <textarea name="description" placeholder="Description"></textarea>
-      <input name="image_url" type="url" placeholder="Lien de la photo (https://…)">
-      <input name="document_url" type="url" placeholder="Lien du PDF (https://…)">
+      <label>Photo (5 Mo au plus)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label>Document PDF (5 Mo au plus)<input name="pdf" type="file" accept="application/pdf"></label>
       <button>Publier</button>
     </form>
     <div id="acts"></div>
@@ -113,10 +113,24 @@ $('fiche').onsubmit = async e => {
   verif(await (courant ? db.from('membres').update(d).eq('id', courant.id) : db.from('membres').insert(d)));
   await charger(); dire('Fiche enregistrée.');
 };
+async function envoyer(fichier) {
+  if (!fichier || !fichier.size) return null;
+  const chemin = crypto.randomUUID() + '.' + fichier.name.split('.').pop().toLowerCase();
+  verif(await db.storage.from('medias').upload(chemin, fichier));
+  return db.storage.from('medias').getPublicUrl(chemin).data.publicUrl;
+}
 $('act').onsubmit = async e => {
   e.preventDefault();
-  verif(await db.from('activites').insert(Object.fromEntries(new FormData(e.target))));
-  e.target.reset(); await charger(); dire('Activité publiée.');
+  const f = e.target, b = f.querySelector('button');
+  const { photo, pdf, ...d } = Object.fromEntries(new FormData(f));
+  b.disabled = true; dire('Envoi en cours…');
+  try {
+    d.image_url = await envoyer(photo);
+    d.document_url = await envoyer(pdf);
+    verif(await db.from('activites').insert(d));
+    f.reset(); await charger(); dire('Activité publiée.'); alert('Activité publiée.');
+  } catch (err) { alert('Échec : ' + err.message); }
+  b.disabled = false;
 };
 $('out').onclick = async () => { await db.auth.signOut(); location.reload(); };
 (async () => {
