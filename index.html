@@ -2,83 +2,128 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="logo.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club d’Ingénieurs Explorateurs et Producteurs</title>
+<link rel="icon" href="logo.png">
 <style>
-:root{--bleu:#18254f;--or:#1a8bb5;--bg:#fff;--gris:#e6f7fc;--tx:#182433;--bd:#d3dce8}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-header>div,main,footer>div{max-width:1040px;margin:auto;padding:0 16px}
-header{background:var(--bleu);color:#fff}
-.marque{font:700 1.5rem Georgia,serif;padding-top:14px;padding-bottom:14px}
-nav{background:#fff;border-bottom:4px solid var(--or)}
-nav div{display:flex;flex-wrap:wrap;gap:20px;padding-top:10px;padding-bottom:10px}
-nav a{color:var(--bleu);font-weight:600;text-decoration:none}
-.une{background:var(--gris);padding:48px 16px;text-align:center}
-h1,h2{font-family:Georgia,serif;color:var(--bleu)}h1{font-size:2rem;margin:0}
-h2{border-bottom:2px solid var(--or);padding-bottom:6px;margin-top:36px}
-input,button{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:4px}
-input{width:100%}button{background:var(--bleu);color:#fff;cursor:pointer;margin-top:8px}
-.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:12px}
-article{border:1px solid var(--bd);border-top:4px solid var(--bleu);padding:12px;white-space:pre-line;overflow-wrap:anywhere}
-h3{margin:0;font-size:1.05rem}
-#spec button{background:#fff;color:var(--bleu);margin:0}
+:root{--marine:#18254f;--bleu:#1a8bb5;--ciel:#e6f7fc;--bd:#d3dce8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,sans-serif;background:#f4f6f9;color:#182433}
+a{color:var(--marine);text-decoration:none}
+.w{max-width:1100px;margin:auto;padding:0 16px}
+.haut{background:var(--marine);padding:8px 0}
+.haut .w{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.haut a{color:#fff;border:1px solid #ffffff55;border-radius:20px;padding:4px 14px;font-size:.85rem}
+header{background:#fff;padding:16px 0}
+header .w{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.marque{display:flex;gap:12px;align-items:center;font:700 1.25rem Georgia,serif;color:var(--marine);max-width:520px}
+input,button{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:6px}
+input{width:100%}#r{max-width:320px}
+button{background:var(--marine);color:#fff;cursor:pointer}
+nav{background:var(--bleu);position:sticky;top:0;z-index:5}
+nav .w{display:flex;flex-wrap:wrap}
+nav a,nav summary{display:block;color:#fff;padding:12px 16px;font-weight:600;cursor:pointer}
+nav a:hover,nav summary:hover{background:var(--marine)}
+details{position:relative}
+details div{position:absolute;left:0;top:100%;background:var(--marine);min-width:210px;max-height:60vh;overflow:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin-top:24px;margin-bottom:24px}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}#r{max-width:none}}
+.bloc{background:#fff;border-radius:10px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px #0001}
+h1,h2,h3{color:var(--marine);margin:0 0 10px}
+.une{background:linear-gradient(135deg,var(--marine),var(--bleu));color:#fff;min-height:240px;display:flex;flex-direction:column;justify-content:end;background-size:cover;background-position:center}
+.une h1{color:#fff;text-shadow:0 2px 6px #000a}
+.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+article{border:1px solid var(--bd);border-top:4px solid var(--marine);border-radius:8px;padding:12px;white-space:pre-line;overflow-wrap:anywhere;transition:transform .2s,box-shadow .2s}
+article:hover{transform:translateY(-4px);box-shadow:0 8px 18px #0002}
+article img{width:100%;height:150px;object-fit:cover;border-radius:6px}
+.puce{background:var(--ciel);color:var(--marine)}
+aside a{display:block;padding:8px 0;border-bottom:1px solid var(--bd)}
 #rep{white-space:pre-wrap}
-footer{background:var(--bleu);color:#fff;padding:20px 0;margin-top:40px}
-.marque{display:flex;align-items:center;gap:14px;font-size:1.3rem}.marque img{flex:none}
+[hidden]{display:none!important}
+footer{background:var(--marine);color:#fff;padding:20px 0}
 </style>
 </head>
 <body>
-<header><div class="marque"><img src="logo.png" alt="" width="72" height="72"><span>Club d’Ingénieurs Explorateurs et Producteurs</span></div></header>
-<nav><div><a href="#actus">Actualités</a><a href="#specialites">Spécialités</a><a href="#annuaire">Membres</a><a href="#assistant">Assistant</a></div></nav>
-<div class="une"><h1>Étudiants et professionnels, ingénieurs ensemble</h1><p>Découvrez nos membres, leurs travaux et la vie du club.</p></div>
+<div class="haut"><div class="w"><a href="#membres">Annuaire</a><a href="#activites">Activités</a><a href="#assistant">Assistant IA</a><a href="compte.html">Connexion</a></div></div>
+<header><div class="w">
+  <a class="marque" href="#accueil"><img src="logo.png" alt="" width="80" height="80">Club d’Ingénieurs Explorateurs et Producteurs</a>
+  <input id="r" type="search" placeholder="Rechercher un membre…">
+</div></header>
+<nav><div class="w">
+  <a href="#accueil">Accueil</a>
+  <a href="#activites">Actualités</a>
+  <details><summary>Spécialités ▾</summary><div id="menu"></div></details>
+  <a href="#membres">Membres</a>
+  <a href="#assistant">Assistant</a>
+</div></nav>
+<div class="w cols">
 <main>
-<section id="actus">
-  <h2>Actualités et activités</h2>
-  <div id="activites" class="grille">Chargement…</div>
-</section>
-<section id="specialites"><h2>Nos spécialités</h2><div id="spec" class="grille"></div></section>
-<section id="annuaire">
-  <h2>Membres</h2>
-  <input id="r" placeholder="Rechercher un nom, une spécialité, une fonction">
-  <div id="membres" class="grille">Chargement…</div>
-</section>
-<section id="assistant">
-  <h2>Demander à l'assistant</h2>
-  <form id="f"><input id="q" maxlength="500" placeholder="Ex. : qui peut m'aider en sécurité réseau ?" required><button>Demander</button></form>
-  <p id="rep" role="status"></p>
-</section>
+  <section data-page="accueil">
+    <div class="bloc une" id="une"><h1 id="uneTitre">Étudiants et professionnels, ingénieurs ensemble</h1><div id="uneDate"></div></div>
+    <div class="bloc"><h2>Nos spécialités</h2><div id="spec" class="grille"></div></div>
+  </section>
+  <section data-page="activites" class="bloc"><h2>Actualités et activités</h2><div id="activites" class="grille">Chargement…</div></section>
+  <section data-page="membres" class="bloc"><h2>Membres</h2><div id="membres" class="grille">Chargement…</div></section>
+  <section data-page="assistant" class="bloc"><h2>Demander à l’assistant</h2>
+    <form id="f"><input id="q" maxlength="500" placeholder="Ex. : qui peut m’aider en forage ?" required><p><button>Demander</button></p></form>
+    <p id="rep" role="status"></p></section>
 </main>
-<footer><div>Club d’Ingénieurs Explorateurs et Producteurs, Kinshasa</div></footer>
+<aside>
+  <div class="bloc"><h3>Voir aussi</h3><a href="#membres">Tous les membres</a><a href="#activites">Toutes les activités</a><a href="#assistant">Trouver un ingénieur</a></div>
+  <div class="bloc"><h3>Publications récentes</h3><div id="recents">Chargement…</div></div>
+</aside>
+</div>
+<footer><div class="w">Club d’Ingénieurs Explorateurs et Producteurs, Kinshasa</div></footer>
 <script>
 const $ = id => document.getElementById(id);
-let membres = [];
-function carte(titre, texte) {
-  const a = document.createElement('article'), h = document.createElement('h3'), p = document.createElement('div');
-  h.textContent = titre; p.textContent = texte; a.append(h, p); return a;
+let membres = [], activites = [], i = 0;
+const el = (tag, texte = '') => { const e = document.createElement(tag); e.textContent = texte; return e; };
+const sur = u => /^https:\/\//.test(u || '');
+
+function page() {
+  const p = ['activites','membres','assistant'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  document.querySelectorAll('[data-page]').forEach(s => s.hidden = s.dataset.page !== p);
+  document.querySelector('details').open = false;
+  scrollTo(0, 0);
 }
 function afficher() {
   const q = $('r').value.toLowerCase();
   const liste = membres.filter(m => Object.values(m).join(' ').toLowerCase().includes(q));
-  $('membres').replaceChildren(...liste.map(m => carte(m.nom,
-    [`${m.statut}, ${m.fonction}`, `Spécialités : ${m.specialites}`,
-     m.travaux_academiques && `Travaux académiques : ${m.travaux_academiques}`,
-     m.travaux_professionnels && `Travaux professionnels : ${m.travaux_professionnels}`].filter(Boolean).join('\n'))));
+  $('membres').replaceChildren(...liste.map(m => {
+    const a = el('article');
+    a.append(el('h3', m.nom), el('div', [`${m.statut}, ${m.fonction}`, `Spécialités : ${m.specialites}`,
+      m.travaux_academiques && `Travaux académiques : ${m.travaux_academiques}`,
+      m.travaux_professionnels && `Travaux professionnels : ${m.travaux_professionnels}`].filter(Boolean).join('\n')));
+    return a;
+  }));
   if (!liste.length) $('membres').textContent = 'Aucun membre trouvé.';
 }
-$('r').oninput = afficher;
+function choisir(nom) { $('r').value = nom; afficher(); location.hash = 'membres'; document.querySelector('details').open = false; }
+function activite(a) {
+  const c = el('article');
+  if (sur(a.image_url)) { const img = el('img'); img.src = a.image_url; img.alt = ''; c.append(img); }
+  c.append(el('h3', a.titre), el('div', `${a.date_activite}\n${a.description || ''}`));
+  if (sur(a.document_url)) { const l = el('a', 'Lire le document (PDF) →'); l.href = a.document_url; l.target = '_blank'; l.rel = 'noopener'; c.append(l); }
+  return c;
+}
+function une() {
+  const a = activites[i++ % Math.min(activites.length, 5)];
+  if (!a) return;
+  $('uneTitre').textContent = a.titre; $('uneDate').textContent = a.date_activite;
+  $('une').style.backgroundImage = sur(a.image_url) ? `linear-gradient(#0003,#000a),url("${encodeURI(a.image_url)}")` : '';
+}
+addEventListener('hashchange', page); page();
+$('r').oninput = () => { afficher(); location.hash = 'membres'; };
 fetch('/api/data').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
-  membres = d.membres; afficher();
+  membres = d.membres; activites = d.activites; afficher();
   const noms = [...new Set(membres.flatMap(m => m.specialites.split(',').map(x => x.trim())).filter(Boolean))].sort();
-  $('spec').replaceChildren(...noms.map(n => {
-    const b = document.createElement('button'); b.textContent = n;
-    b.onclick = () => { $('r').value = n; afficher(); $('annuaire').scrollIntoView(); };
-    return b;
-  }));
-  $('activites').replaceChildren(...d.activites.map(a => carte(a.titre, `${a.date_activite}\n${a.description}`)));
-  if (!d.activites.length) $('activites').textContent = 'Aucune activité pour le moment.';
-}).catch(() => { $('membres').textContent = $('activites').textContent = 'Données indisponibles. Rechargez la page.'; });
+  for (const [zone, classe] of [['spec', 'puce'], ['menu', '']])
+    $(zone).replaceChildren(...noms.map(n => { const b = el('button', n); b.className = classe; b.onclick = () => choisir(n); return b; }));
+  $('activites').replaceChildren(...activites.map(activite));
+  $('recents').replaceChildren(...activites.slice(0, 4).map(a => { const l = el('a', `${a.titre} (${a.date_activite})`); l.href = '#activites'; return l; }));
+  if (!activites.length) $('activites').textContent = $('recents').textContent = 'Aucune activité pour le moment.';
+  une(); if (activites.length > 1) setInterval(une, 5000);
+}).catch(() => { for (const z of ['membres','activites','recents']) $(z).textContent = 'Données indisponibles. Rechargez la page.'; });
 $('f').onsubmit = async e => {
   e.preventDefault();
   const b = e.target.querySelector('button');
@@ -87,7 +132,7 @@ $('f').onsubmit = async e => {
     const r = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: $('q').value }) });
     const d = await r.json();
     $('rep').textContent = d.reponse || d.erreur;
-  } catch { $('rep').textContent = "L'assistant est indisponible."; }
+  } catch { $('rep').textContent = 'L’assistant est indisponible.'; }
   b.disabled = false;
 };
 </script>
