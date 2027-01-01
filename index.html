@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="logo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club d’Ingénieurs Explorateurs et Producteurs</title>
+<style>
+:root{--bleu:#18254f;--or:#1a8bb5;--bg:#fff;--gris:#e6f7fc;--tx:#182433;--bd:#d3dce8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header>div,main,footer>div{max-width:1040px;margin:auto;padding:0 16px}
+header{background:var(--bleu);color:#fff}
+.marque{font:700 1.5rem Georgia,serif;padding-top:14px;padding-bottom:14px}
+nav{background:#fff;border-bottom:4px solid var(--or)}
+nav div{display:flex;flex-wrap:wrap;gap:20px;padding-top:10px;padding-bottom:10px}
+nav a{color:var(--bleu);font-weight:600;text-decoration:none}
+.une{background:var(--gris);padding:48px 16px;text-align:center}
+h1,h2{font-family:Georgia,serif;color:var(--bleu)}h1{font-size:2rem;margin:0}
+h2{border-bottom:2px solid var(--or);padding-bottom:6px;margin-top:36px}
+input,button{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:4px}
+input{width:100%}button{background:var(--bleu);color:#fff;cursor:pointer;margin-top:8px}
+.grille{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:12px}
+article{border:1px solid var(--bd);border-top:4px solid var(--bleu);padding:12px;white-space:pre-line;overflow-wrap:anywhere}
+h3{margin:0;font-size:1.05rem}
+#spec button{background:#fff;color:var(--bleu);margin:0}
+#rep{white-space:pre-wrap}
+footer{background:var(--bleu);color:#fff;padding:20px 0;margin-top:40px}
+.marque{display:flex;align-items:center;gap:14px;font-size:1.3rem}.marque img{flex:none}
+</style>
+</head>
+<body>
+<header><div class="marque"><img src="logo.png" alt="" width="72" height="72"><span>Club d’Ingénieurs Explorateurs et Producteurs</span></div></header>
+<nav><div><a href="#actus">Actualités</a><a href="#specialites">Spécialités</a><a href="#annuaire">Membres</a><a href="#assistant">Assistant</a></div></nav>
+<div class="une"><h1>Étudiants et professionnels, ingénieurs ensemble</h1><p>Découvrez nos membres, leurs travaux et la vie du club.</p></div>
+<main>
+<section id="actus">
+  <h2>Actualités et activités</h2>
+  <div id="activites" class="grille">Chargement…</div>
+</section>
+<section id="specialites"><h2>Nos spécialités</h2><div id="spec" class="grille"></div></section>
+<section id="annuaire">
+  <h2>Membres</h2>
+  <input id="r" placeholder="Rechercher un nom, une spécialité, une fonction">
+  <div id="membres" class="grille">Chargement…</div>
+</section>
+<section id="assistant">
+  <h2>Demander à l'assistant</h2>
+  <form id="f"><input id="q" maxlength="500" placeholder="Ex. : qui peut m'aider en sécurité réseau ?" required><button>Demander</button></form>
+  <p id="rep" role="status"></p>
+</section>
+</main>
+<footer><div>Club d’Ingénieurs Explorateurs et Producteurs, Kinshasa</div></footer>
+<script>
+const $ = id => document.getElementById(id);
+let membres = [];
+function carte(titre, texte) {
+  const a = document.createElement('article'), h = document.createElement('h3'), p = document.createElement('div');
+  h.textContent = titre; p.textContent = texte; a.append(h, p); return a;
+}
+function afficher() {
+  const q = $('r').value.toLowerCase();
+  const liste = membres.filter(m => Object.values(m).join(' ').toLowerCase().includes(q));
+  $('membres').replaceChildren(...liste.map(m => carte(m.nom,
+    [`${m.statut}, ${m.fonction}`, `Spécialités : ${m.specialites}`,
+     m.travaux_academiques && `Travaux académiques : ${m.travaux_academiques}`,
+     m.travaux_professionnels && `Travaux professionnels : ${m.travaux_professionnels}`].filter(Boolean).join('\n'))));
+  if (!liste.length) $('membres').textContent = 'Aucun membre trouvé.';
+}
+$('r').oninput = afficher;
+fetch('/api/data').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+  membres = d.membres; afficher();
+  const noms = [...new Set(membres.flatMap(m => m.specialites.split(',').map(x => x.trim())).filter(Boolean))].sort();
+  $('spec').replaceChildren(...noms.map(n => {
+    const b = document.createElement('button'); b.textContent = n;
+    b.onclick = () => { $('r').value = n; afficher(); $('annuaire').scrollIntoView(); };
+    return b;
+  }));
+  $('activites').replaceChildren(...d.activites.map(a => carte(a.titre, `${a.date_activite}\n${a.description}`)));
+  if (!d.activites.length) $('activites').textContent = 'Aucune activité pour le moment.';
+}).catch(() => { $('membres').textContent = $('activites').textContent = 'Données indisponibles. Rechargez la page.'; });
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button');
+  b.disabled = true; $('rep').textContent = 'Recherche…';
+  try {
+    const r = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: $('q').value }) });
+    const d = await r.json();
+    $('rep').textContent = d.reponse || d.erreur;
+  } catch { $('rep').textContent = "L'assistant est indisponible."; }
+  b.disabled = false;
+};
+</script>
+</body>
+</html>
