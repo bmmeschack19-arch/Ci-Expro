@@ -92,10 +92,10 @@ footer{background:var(--marine);color:#fff;padding:20px 0}
 // À COMPLÉTER par le club (texte entre les apostrophes)
 const CLUB = {
   mission: 'Réunir des ingénieurs étudiants et professionnels et faire connaître leurs compétences et leurs travaux.',
-  adhesion: '',
-  email: '',
-  telephone: '',
-  adresse: 'Kinshasa'
+  adhesion: 'Pour s’adhérer au club veuillez, vous rendre au bureau du club au sein de la faculté de pétrole,gaz et énergies renouvelables',
+  email: 'Clubciexpro@gmail.com',
+  telephone: '+243 821769110',
+  adresse: 'Ville de Kinshasa, C/Lemba, référence l’Université de KinshasaKinshasa'
 };
 const $ = id => document.getElementById(id);
 let membres = [], activites = [], i = 0;
@@ -103,7 +103,7 @@ const el = (tag, texte = '') => { const e = document.createElement(tag); e.textC
 const sur = u => /^https:\/\//.test(u || '');
 
 function page() {
-  const p = ['activites','membres','assistant','apropos','contact','confidentialite'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  const p = ['activités','membres','assistant','À propos','contact','confidentialité'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
   document.querySelectorAll('[data-page]').forEach(s => s.hidden = s.dataset.page !== p);
   document.querySelector('details').open = false;
   scrollTo(0, 0);
