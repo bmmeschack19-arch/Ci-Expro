@@ -42,6 +42,7 @@ article img.portrait{width:120px;height:120px;border-radius:50%;display:block;ma
 #rep{white-space:pre-wrap}
 [hidden]{display:none!important}
 footer{background:var(--marine);color:#fff;padding:20px 0}
+@media(max-width:600px){nav{position:static}nav a,nav summary{padding:10px}.haut .w{justify-content:center}.marque{font-size:1.05rem}.marque img{width:56px;height:56px}details{position:static}details div{left:0;right:0;top:auto}.une{min-height:180px}.une h1{font-size:1.4rem}.grille{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -56,6 +57,8 @@ footer{background:var(--marine);color:#fff;padding:20px 0}
   <details><summary>Spécialités ▾</summary><div id="menu"></div></details>
   <a href="#membres">Membres</a>
   <a href="#assistant">Assistant</a>
+  <a href="#apropos">À propos</a>
+  <a href="#contact">Contact</a>
 </div></nav>
 <div class="w cols">
 <main>
@@ -68,21 +71,39 @@ footer{background:var(--marine);color:#fff;padding:20px 0}
   <section data-page="assistant" class="bloc"><h2>Demander à l’assistant</h2>
     <form id="f"><input id="q" maxlength="500" placeholder="Ex. : qui peut m’aider en forage ?" required><p><button>Demander</button></p></form>
     <p id="rep" role="status"></p></section>
+  <section data-page="apropos" class="bloc"><h2>À propos</h2>
+    <h3>Notre mission</h3><p id="mission"></p>
+    <h3>Le bureau</h3><div id="bureau" class="grille">Chargement…</div>
+    <h3>Comment adhérer</h3><p id="adhesion"></p></section>
+  <section data-page="contact" class="bloc"><h2>Contact</h2><div id="coord"></div></section>
+  <section data-page="confidentialite" class="bloc"><h2>Confidentialité</h2>
+    <h3>Ce qui est publié</h3><p>Après accord du membre et validation : nom, statut, fonction, spécialités, travaux et photo. Les activités du club sont aussi publiques. Les photos et documents envoyés sont accessibles à toute personne qui possède leur lien.</p>
+    <h3>Comptes</h3><p>Les membres se connectent avec une adresse e-mail et un mot de passe. L’adresse e-mail n’est pas affichée sur le site. La session de connexion est conservée dans le navigateur.</p>
+    <h3>Services utilisés</h3><p>Le site est hébergé par Vercel et les données par Supabase. Lorsque l’assistant est activé, la question posée et les fiches publiées sont envoyées à Anthropic pour préparer la réponse.</p>
+    <h3>Corriger ou retirer ses données</h3><p>Un membre peut modifier sa fiche ou décocher la publication depuis son compte. Pour faire supprimer une fiche, une photo ou un compte, adressez-vous au bureau du club (<a href="#contact">Contact</a>).</p></section>
 </main>
 <aside>
   <div class="bloc"><h3>Voir aussi</h3><a href="#membres">Tous les membres</a><a href="#activites">Toutes les activités</a><a href="#assistant">Trouver un ingénieur</a></div>
   <div class="bloc"><h3>Publications récentes</h3><div id="recents">Chargement…</div></div>
 </aside>
 </div>
-<footer><div class="w">Club d’Ingénieurs Explorateurs et Producteurs, Kinshasa</div></footer>
+<footer><div class="w">Club d’Ingénieurs Explorateurs et Producteurs, Kinshasa · <a href="#confidentialite" style="color:#fff;text-decoration:underline">Confidentialité</a></div></footer>
 <script>
+// À COMPLÉTER par le club (texte entre les apostrophes)
+const CLUB = {
+  mission: 'Réunir des ingénieurs étudiants et professionnels et faire connaître leurs compétences et leurs travaux.',
+  adhesion: '',
+  email: '',
+  telephone: '',
+  adresse: 'Kinshasa'
+};
 const $ = id => document.getElementById(id);
 let membres = [], activites = [], i = 0;
 const el = (tag, texte = '') => { const e = document.createElement(tag); e.textContent = texte; return e; };
 const sur = u => /^https:\/\//.test(u || '');
 
 function page() {
-  const p = ['activites','membres','assistant'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  const p = ['activites','membres','assistant','apropos','contact','confidentialite'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
   document.querySelectorAll('[data-page]').forEach(s => s.hidden = s.dataset.page !== p);
   document.querySelector('details').open = false;
   scrollTo(0, 0);
@@ -115,9 +136,21 @@ function une() {
   $('une').style.backgroundImage = sur(a.image_url) ? `linear-gradient(#0003,#000a),url("${encodeURI(a.image_url)}")` : '';
 }
 addEventListener('hashchange', page); page();
+$('mission').textContent = CLUB.mission;
+$('adhesion').textContent = CLUB.adhesion || 'Les modalités d’adhésion seront bientôt publiées.';
+for (const [nom, val, prefixe] of [['E-mail', CLUB.email, 'mailto:'], ['Téléphone', CLUB.telephone, 'tel:'], ['Adresse', CLUB.adresse, '']]) {
+  if (!val) continue;
+  const p = el('p', nom + ' : '), v = el(prefixe ? 'a' : 'span', val);
+  if (prefixe) v.href = prefixe + val.replace(/ /g, '');
+  p.append(v); $('coord').append(p);
+}
+if (!CLUB.email && !CLUB.telephone) $('coord').append(el('p', 'Les coordonnées du bureau seront bientôt publiées.'));
 $('r').oninput = () => { afficher(); location.hash = 'membres'; };
 fetch('/api/data').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
   membres = d.membres; activites = d.activites; afficher();
+  const bureau = membres.filter(m => m.fonction && m.fonction.trim().toLowerCase() !== 'membre');
+  $('bureau').replaceChildren(...bureau.map(m => { const a = el('article'); a.append(el('h3', m.nom), el('div', m.fonction)); return a; }));
+  if (!bureau.length) $('bureau').textContent = 'La composition du bureau sera bientôt publiée.';
   const noms = [...new Set(membres.flatMap(m => m.specialites.split(',').map(x => x.trim())).filter(Boolean))].sort();
   for (const [zone, classe] of [['spec', 'puce'], ['menu', '']])
     $(zone).replaceChildren(...noms.map(n => { const b = el('button', n); b.className = classe; b.onclick = () => choisir(n); return b; }));
@@ -125,7 +158,7 @@ fetch('/api/data').then(r => r.ok ? r.json() : Promise.reject()).then(d => {
   $('recents').replaceChildren(...activites.slice(0, 4).map(a => { const l = el('a', `${a.titre} (${a.date_activite})`); l.href = '#activites'; return l; }));
   if (!activites.length) $('activites').textContent = $('recents').textContent = 'Aucune activité pour le moment.';
   une(); if (activites.length > 1) setInterval(une, 5000);
-}).catch(() => { for (const z of ['membres','activites','recents']) $(z).textContent = 'Données indisponibles. Rechargez la page.'; });
+}).catch(() => { for (const z of ['membres','activites','recents','bureau']) $(z).textContent = 'Données indisponibles. Rechargez la page.'; });
 $('f').onsubmit = async e => {
   e.preventDefault();
   const b = e.target.querySelector('button');
